@@ -1,0 +1,30 @@
+server:
+  port: ${SHIPPING_HTTP_PORT:8006}
+
+spring:
+  application:
+    name: shipping
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST}:${POSTGRES_PORT}/${POSTGRES_NAME}
+    username: ${POSTGRES_USER}
+    password: ${POSTGRES_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+    table: flyway_shipping_history
+
+origin:
+  urls: ${ORIGIN_URLS}
+
+app:
+  healthcheck-path: /shipping
+
+springdoc:
+  api-docs:
+    path: ${SHIPPING_OPENAPI_URL:/v3/api-docs}
+  swagger-ui:
+    path: ${SHIPPING_DOCS_URL:/swagger-ui.html}

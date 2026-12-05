@@ -23,6 +23,7 @@
         <module>product</module>
         <module>cart</module>
         <module>warehouse</module>
+        <module>shipping</module>
     </modules>
 
     <properties>
