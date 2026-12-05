@@ -1,0 +1,5 @@
+-- Заглушка: таблица cart_items принадлежит Go-сервису data — её DDL
+-- создаёт Go (data/internal/infrastructure/database/postgres.go,
+-- функция InitCartItemsTable). Java-cart только читает/пишет записи
+-- через JPA-entity (ddl-auto: validate), поэтому CREATE TABLE здесь НЕТ.
+-- Миграция лишь регистрирует history-слой flyway_cart_history.

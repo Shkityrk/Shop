@@ -1,0 +1,30 @@
+server:
+  port: ${CART_HTTP_PORT:8003}
+
+spring:
+  application:
+    name: cart
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST}:${POSTGRES_PORT}/${POSTGRES_NAME}
+    username: ${POSTGRES_USER}
+    password: ${POSTGRES_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+    table: flyway_cart_history
+
+origin:
+  urls: ${ORIGIN_URLS}
+
+app:
+  healthcheck-path: /cart
+
+springdoc:
+  api-docs:
+    path: ${CART_OPENAPI_URL:/v3/api-docs}
+  swagger-ui:
+    path: ${CART_DOCS_URL:/swagger-ui.html}
