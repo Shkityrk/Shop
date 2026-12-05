@@ -1,7 +1,0 @@
-com\shop\common\error\ForbiddenException.class
-com\shop\common\web\CommonCorsConfig.class
-com\shop\common\error\NotFoundException.class
-com\shop\common\error\GlobalExceptionHandler.class
-com\shop\common\health\HealthController.class
-META-INF\spring-configuration-metadata.json
-com\shop\common\web\CorsProperties.class
