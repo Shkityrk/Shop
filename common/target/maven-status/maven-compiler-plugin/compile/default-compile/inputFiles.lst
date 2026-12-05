@@ -1,0 +1,6 @@
+D:\Projects\Shop\common\src\main\java\com\shop\common\error\ForbiddenException.java
+D:\Projects\Shop\common\src\main\java\com\shop\common\error\GlobalExceptionHandler.java
+D:\Projects\Shop\common\src\main\java\com\shop\common\error\NotFoundException.java
+D:\Projects\Shop\common\src\main\java\com\shop\common\health\HealthController.java
+D:\Projects\Shop\common\src\main\java\com\shop\common\web\CommonCorsConfig.java
+D:\Projects\Shop\common\src\main\java\com\shop\common\web\CorsProperties.java
