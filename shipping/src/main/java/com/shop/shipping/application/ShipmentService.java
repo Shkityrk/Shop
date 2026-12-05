@@ -52,6 +52,11 @@ public class ShipmentService {
     /** GET /shipping/list — новейшие первыми, опциональный фильтр по статусу. */
     @Transactional(readOnly = true)
     public List<ShipmentEntity> listShipments(int skip, int limit, String status) {
+        // LIMIT 0 в Python (SQLAlchemy .limit(0)) отдавал пустой список,
+        // а PageRequest.of(skip, 0) бросил бы исключение -> 500.
+        if (limit == 0) {
+            return List.of();
+        }
         Pageable page = PageRequest.of(skip, limit);
         if (status == null || status.isBlank()) {
             return shipmentRepository.findAllByOrderByCreatedAtDesc(page);
