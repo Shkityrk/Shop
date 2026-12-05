@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import jakarta.validation.Valid;
@@ -24,6 +25,7 @@ import com.shop.warehouse.presentation.dto.StatusResponse;
  * Router inventory.py, all under /warehouse.
  */
 @RestController
+@RequestMapping("/warehouse")
 public class InventoryController {
 
     private final InventoryService service;
@@ -41,7 +43,6 @@ public class InventoryController {
                 item.getWarehouseId(), item.getBinId(), item.getQuantity());
     }
 
-    /** POST /inventory/move -> {"status": "moved"}; 400 if source bin lacks quantity. */
     /** POST /inventory/move -> {"status": "moved"}; 400 if source bin lacks quantity. */
     @PostMapping("/inventory/move")
     public StatusResponse move(@Valid @RequestBody InventoryMoveRequest request) {

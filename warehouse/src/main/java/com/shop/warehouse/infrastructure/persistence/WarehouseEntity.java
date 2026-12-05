@@ -23,7 +23,7 @@ public class WarehouseEntity {
     @Column(nullable = false, unique = true)
     private String name;
 
-    @Column(nullable = false)
+    @Column(nullable = false, columnDefinition = "text")
     private String address;
 
     @Column(name = "working_hours")
