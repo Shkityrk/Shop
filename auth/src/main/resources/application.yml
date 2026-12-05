@@ -1,0 +1,35 @@
+server:
+  port: ${AUTH_HTTP_PORT:8002}
+
+spring:
+  application:
+    name: auth
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST}:${POSTGRES_PORT}/${POSTGRES_NAME}
+    username: ${POSTGRES_USER}
+    password: ${POSTGRES_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+    table: flyway_auth_history
+
+auth:
+  secret-key: ${AUTH_SECRET_KEY}
+  algorithm: ${AUTH_ALGORITHM}
+  access-token-expire-minutes: ${AUTH_ACCESS_TOKEN_EXPIRE_MINUTES}
+
+origin:
+  urls: ${ORIGIN_URLS}
+
+app:
+  healthcheck-path: /auth
+
+springdoc:
+  api-docs:
+    path: ${AUTH_OPENAPI_URL:/v3/api-docs}
+  swagger-ui:
+    path: ${AUTH_DOCS_URL:/swagger-ui.html}
