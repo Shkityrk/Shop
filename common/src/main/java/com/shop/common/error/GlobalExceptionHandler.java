@@ -2,9 +2,11 @@ package com.shop.common.error;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 /**
  * Единый обработчик ошибок всех сервисов.
@@ -32,6 +34,24 @@ public class GlobalExceptionHandler {
                 .map(error -> error.getDefaultMessage() == null ? "Ошибка валидации" : error.getDefaultMessage())
                 .orElse("Ошибка валидации");
         return problemOf(HttpStatus.BAD_REQUEST, message);
+    }
+
+    /**
+     * Битый JSON в теле запроса (Python отдавал 422, по решению проекта — 400).
+     * Текст сообщения новый (в Python-сервисах аналога нет).
+     */
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ProblemDetail unreadable(HttpMessageNotReadableException ex) {
+        return problemOf(HttpStatus.BAD_REQUEST, "Malformed request body");
+    }
+
+    /**
+     * Нечисловое значение query/path-параметра (например ?skip=abc).
+     * Текст сообщения новый (в Python-сервисах аналога нет).
+     */
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ProblemDetail typeMismatch(MethodArgumentTypeMismatchException ex) {
+        return problemOf(HttpStatus.BAD_REQUEST, "Invalid parameter value");
     }
 
     @ExceptionHandler(Exception.class)
