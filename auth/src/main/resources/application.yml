@@ -19,7 +19,6 @@ spring:
 
 auth:
   secret-key: ${AUTH_SECRET_KEY}
-  algorithm: ${AUTH_ALGORITHM}
   access-token-expire-minutes: ${AUTH_ACCESS_TOKEN_EXPIRE_MINUTES}
 
 origin:
