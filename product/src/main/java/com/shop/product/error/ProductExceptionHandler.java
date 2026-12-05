@@ -1,0 +1,35 @@
+package com.shop.product.error;
+
+import org.springframework.core.Ordered;
+import org.springframework.core.annotation.Order;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ProblemDetail;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+import com.shop.common.error.NotFoundException;
+
+/**
+ * Маппит product-ошибки в ProblemDetail с полем detail — те же формы,
+ * что отдавали HTTPException в Python-сервисе.
+ */
+@RestControllerAdvice
+@Order(Ordered.HIGHEST_PRECEDENCE)
+public class ProductExceptionHandler {
+
+    @ExceptionHandler(BadRequestException.class)
+    public ResponseEntity<ProblemDetail> badRequest(BadRequestException ex) {
+        return problem(HttpStatus.BAD_REQUEST, ex.getMessage());
+    }
+
+    @ExceptionHandler(NotFoundException.class)
+    public ResponseEntity<ProblemDetail> notFound(NotFoundException ex) {
+        return problem(HttpStatus.NOT_FOUND, ex.getMessage());
+    }
+
+    private ResponseEntity<ProblemDetail> problem(HttpStatus status, String message) {
+        ProblemDetail body = ProblemDetail.forStatusAndDetail(status, message);
+        return ResponseEntity.status(status).body(body);
+    }
+}

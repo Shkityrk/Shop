@@ -1,0 +1,30 @@
+server:
+  port: ${PRODUCT_HTTP_PORT:8001}
+
+spring:
+  application:
+    name: product
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST}:${POSTGRES_PORT}/${POSTGRES_NAME}
+    username: ${POSTGRES_USER}
+    password: ${POSTGRES_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+    table: flyway_product_history
+
+origin:
+  urls: ${ORIGIN_URLS}
+
+app:
+  healthcheck-path: /product
+
+springdoc:
+  api-docs:
+    path: ${PRODUCT_OPENAPI_URL:/v3/api-docs}
+  swagger-ui:
+    path: ${PRODUCT_DOCS_URL:/swagger-ui.html}
