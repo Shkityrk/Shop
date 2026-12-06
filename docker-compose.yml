@@ -144,7 +144,7 @@ services:
       - environment/.env
     environment:
       - NODE_ENV=development
-    command: npm run build
+    command: sh -c "npm ci && npm run build"
     volumes:
       - ./client:/app
       - /app/node_modules

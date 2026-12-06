@@ -53,14 +53,15 @@ jobs:
     needs: [test, build]
     if: github.event_name == 'push' && github.ref == 'refs/heads/java-rewrite'
     steps:
-      # Бэкап ДО checkout: workspace ещё содержит код предыдущего деплоя
+      # Бэкап ДО checkout: workspace ещё содержит код предыдущего деплоя.
+      # .git исключаем: при откате workspace управляется actions/checkout
       - name: Бэкап предыдущей версии
         run: |
           set -euo pipefail
           BACKUP_DIR="/var/Shop/backup_repo"
           rm -rf "$BACKUP_DIR"
           mkdir -p "$BACKUP_DIR"
-          cp -r "$GITHUB_WORKSPACE"/. "$BACKUP_DIR"/
+          tar -C "$GITHUB_WORKSPACE" --exclude=.git -cf - . | tar -C "$BACKUP_DIR" -xf -
           echo "Бэкап: $BACKUP_DIR"
 
       - uses: actions/checkout@v4

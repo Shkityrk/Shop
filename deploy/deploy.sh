@@ -15,8 +15,9 @@ DEPLOY_DIR="${DEPLOY_DIR:-/var/Shop}"
 BACKUP_DIR="${BACKUP_DIR:-$DEPLOY_DIR/backup_repo}"
 COMPOSE_FILE="${COMPOSE_FILE:-prod.docker-compose.yml}"
 HEALTH_URL="${HEALTHCHECK_URL:-http://109.172.114.250/auth/healthcheck}"
-HEALTH_TRIES="${HEALTH_TRIES:-5}"
-HEALTH_WAIT_BEFORE="${HEALTH_WAIT_BEFORE:-30}"   # сек., как в Jenkins-стейдже "Pause 30 seconds"
+HEALTH_TRIES="${HEALTH_TRIES:-12}"
+HEALTH_WAIT_BEFORE="${HEALTH_WAIT_BEFORE:-45}"   # сервисы на стенде стартуют до ~100с (Flyway на свежей базе)
+HEALTH_SLEEP="${HEALTH_SLEEP:-5}"
 
 WORKSPACE="${GITHUB_WORKSPACE:-$(pwd)}"
 
@@ -24,8 +25,11 @@ rollback() {
     echo "DEPLOY:FAIL — попытка отката"
     if [ -d "$BACKUP_DIR" ]; then
         echo "Восстановление из $BACKUP_DIR"
-        rm -rf "${WORKSPACE:?}"/*
-        cp -r "$BACKUP_DIR"/. "$WORKSPACE"/
+        # .git не трогаем: workspace управляется actions/checkout
+        (cd "$BACKUP_DIR" && tar -cf - --exclude=.git .) | tar -xf - -C "$WORKSPACE"
+        # environment/ в бэкапе нет (бэкап делается до checkout) — берём с сервера
+        rm -rf ./environment
+        cp -r "$DEPLOY_DIR/environment" ./environment
         docker compose -f "$COMPOSE_FILE" up --build -d
         echo "Сбой новой версии, выполнен откат"
     else
@@ -59,6 +63,10 @@ cmd_deploy() {
     echo "==> Остановка старых контейнеров"
     docker compose -f "$COMPOSE_FILE" down --remove-orphans || true
 
+    # каталог должен существовать ДО старта nginx, иначе bind mount создаст пустой dir
+    # и фронт будет 403, пока nginx не пересоздадут
+    mkdir -p client/dist
+
     echo "==> Деплой: docker compose -f $COMPOSE_FILE up --build -d"
     if ! docker compose -f "$COMPOSE_FILE" up --build -d; then
         rollback || exit 1
@@ -76,7 +84,7 @@ cmd_deploy() {
             exit 0
         fi
         echo "Попытка #$i: ответ $code"
-        sleep 2
+        sleep "$HEALTH_SLEEP"
     done
 
     echo "Ни одна из $HEALTH_TRIES попыток не вернула 200, откатываемся"
