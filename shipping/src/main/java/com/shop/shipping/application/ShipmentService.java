@@ -3,8 +3,6 @@ package com.shop.shipping.application;
 import java.security.SecureRandom;
 import java.util.List;
 
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -57,11 +55,10 @@ public class ShipmentService {
         if (limit == 0) {
             return List.of();
         }
-        Pageable page = PageRequest.of(skip, limit);
         if (status == null || status.isBlank()) {
-            return shipmentRepository.findAllByOrderByCreatedAtDesc(page);
+            return shipmentRepository.fetchPage(skip, limit);
         }
-        return shipmentRepository.findAllByStatusOrderByCreatedAtDesc(status, page);
+        return shipmentRepository.fetchPageByStatus(status, skip, limit);
     }
 
     /** GET /shipping/{tracking_code} — 404 «Shipment not found», если нет. */
