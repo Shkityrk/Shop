@@ -140,6 +140,7 @@ services:
       context: ./client
       dockerfile: Dockerfile
     container_name: frontend_app
+    user: "1000:1000" # = runner: собранный dist/node_modules не должны быть root, иначе actions/checkout не сможет вычистить workspace
     env_file:
       - environment/.env
     environment:
