@@ -1,0 +1,70 @@
+name: CI/CD
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  push:
+    branches: [java-rewrite]
+
+# Сериализуем деплои: два мержа подряд не должны деплоиться параллельно
+concurrency:
+  group: shop-prod
+  cancel-in-progress: false
+
+jobs:
+  test:
+    name: Тесты (Maven)
+    runs-on: self-hosted
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Тесты + сборка jar'ов
+        run: mvn -B package
+        # упавшая сборка = упавший job; отчёты surefire лежат в */target/surefire-reports
+
+  build:
+    name: Сборка Docker-образов
+    runs-on: self-hosted
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build всех образов
+        run: |
+          set -euo pipefail
+          for m in auth cart product warehouse shipping gateway; do
+            docker build -f "$m/Dockerfile" -t "shop-ci:$m" .
+          done
+          docker build -f data/Dockerfile   -t shop-ci:data   ./data
+          docker build -f client/Dockerfile -t shop-ci:client ./client
+          docker build -f nginx/Dockerfile  -t shop-ci:nginx  ./nginx
+
+  deploy:
+    name: Деплой на сервер
+    runs-on: self-hosted
+    needs: [test, build]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/java-rewrite'
+    steps:
+      # Бэкап ДО checkout: workspace ещё содержит код предыдущего деплоя
+      - name: Бэкап предыдущей версии
+        run: |
+          set -euo pipefail
+          BACKUP_DIR="/var/Shop/backup_repo"
+          rm -rf "$BACKUP_DIR"
+          mkdir -p "$BACKUP_DIR"
+          cp -r "$GITHUB_WORKSPACE"/. "$BACKUP_DIR"/
+          echo "Бэкап: $BACKUP_DIR"
+
+      - uses: actions/checkout@v4
+
+      - name: Deploy + healthcheck + rollback при сбое
+        env:
+          HEALTHCHECK_URL: http://109.172.114.250/auth/healthcheck
+        run: bash deploy/deploy.sh deploy

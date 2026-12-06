@@ -1,7 +1,9 @@
 import axios from 'axios';
 import { useAuthStore } from '../store/useAuthStore'
 
-const API_URL = import.meta.env.VITE_API_URL || 'https://localhost';
+// Пустая строка = same-origin: nginx проксирует /auth, /product и т.д. на том же домене.
+// Для локальной разработки задай VITE_API_URL (например http://localhost:8000) в client/.env.local
+const API_URL = import.meta.env.VITE_API_URL ?? '';
 
 export const api = axios.create({
   baseURL: API_URL,
