@@ -145,10 +145,11 @@ services:
       - environment/.env
     environment:
       - NODE_ENV=development
+      # кэш npm — в примонтированную папку (uid 1000), а не в /home/node
+      - npm_config_cache=/app/.npm-cache
     command: sh -c "npm ci && npm run build"
     volumes:
       - ./client:/app
-      - /app/node_modules
     depends_on:
       - auth
       - product
