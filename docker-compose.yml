@@ -6,8 +6,7 @@ services:
     volumes:
       - db_data:/var/lib/postgresql/data
     ports:
-      # только loopback: наружу не торчит, подключение через SSH-туннель
-      - "127.0.0.1:5432:5432"
+      - "5432:5432"
     networks:
       - shop_network
 
