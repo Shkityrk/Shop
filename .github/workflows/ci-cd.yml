@@ -39,12 +39,13 @@ jobs:
       - name: Build всех образов
         run: |
           set -euo pipefail
-          for m in auth cart product warehouse shipping gateway; do
+          for m in auth cart product warehouse shipping; do
             docker build -f "$m/Dockerfile" -t "shop-ci:$m" .
           done
-          docker build -f data/Dockerfile   -t shop-ci:data   ./data
-          docker build -f client/Dockerfile -t shop-ci:client ./client
-          docker build -f nginx/Dockerfile  -t shop-ci:nginx  ./nginx
+          docker build -f gateway/Dockerfile -t shop-ci:gateway ./gateway
+          docker build -f data/Dockerfile    -t shop-ci:data    ./data
+          docker build -f client/Dockerfile  -t shop-ci:client  ./client
+          docker build -f nginx/Dockerfile   -t shop-ci:nginx   ./nginx
 
   deploy:
     name: Деплой на сервер
