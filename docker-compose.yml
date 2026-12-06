@@ -31,36 +31,36 @@ services:
 
   product:
     build:
-      dockerfile: ./Dockerfile
-      context: ./product
+      dockerfile: product/Dockerfile
+      context: .
     env_file:
       - environment/.env
     depends_on:
-      - data
+      - db
     networks:
       - shop_network
 
   auth:
     build:
-      dockerfile: ./Dockerfile
-      context: ./auth
+      dockerfile: auth/Dockerfile
+      context: .
     env_file:
       - environment/.env
     depends_on:
       - db
-      - data
 #    ports:
 #      - "8002:8002"
     networks:
       - shop_network
 
   cart:
-    build: ./cart
+    build:
+      dockerfile: cart/Dockerfile
+      context: .
 #    ports:
 #      - "8003:8003"
     depends_on:
       - db
-      - auth
       - data
     env_file:
       - environment/.env
@@ -69,14 +69,12 @@ services:
 
   warehouse:
     build:
-      context: ./warehouse
-      dockerfile: Dockerfile
+      dockerfile: warehouse/Dockerfile
+      context: .
     env_file:
       - environment/.env
     depends_on:
       - db
-      - auth
-      - data
 #    ports:
 #      - "8005:8005"
     networks:
@@ -84,8 +82,8 @@ services:
 
   shipping:
     build:
-      context: ./shipping
-      dockerfile: Dockerfile
+      dockerfile: shipping/Dockerfile
+      context: .
     env_file:
       - environment/.env
     depends_on:

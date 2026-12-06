@@ -1,0 +1,13 @@
+# Build context "." (корень) используется только Java-сервисами.
+# Белый список: родительский pom + модули, остальное исключено.
+**
+!pom.xml
+!common
+!auth
+!product
+!cart
+!warehouse
+!shipping
+
+# Build-артефакты Maven не нужны в контексте
+**/target

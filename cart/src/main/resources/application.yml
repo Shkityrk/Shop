@@ -16,6 +16,8 @@ spring:
   flyway:
     enabled: true
     table: flyway_cart_history
+    baseline-on-migrate: true
+    baseline-version: 0
 
 origin:
   urls: ${ORIGIN_URLS}

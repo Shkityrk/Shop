@@ -102,11 +102,16 @@ public class AuthController {
     }
 
     private String extractToken(HttpServletRequest request) {
-        jakarta.servlet.http.Cookie[] cookies = request.getCookies();
-        if (cookies != null) {
-            for (jakarta.servlet.http.Cookie cookie : cookies) {
-                if (CookieHelper.ACCESS_TOKEN_COOKIE.equals(cookie.getName())) {
-                    String value = cookie.getValue();
+        // Gateway оборачивает значение cookie в кавычки (Go http.AddCookie),
+        // а Tomcat отклоняет такие значения при чтении (пробел внутри) — поэтому
+        // парсим сырой заголовок lenient-но, как это делал starlette (SimpleCookie).
+        String header = request.getHeader("Cookie");
+        if (header != null) {
+            for (String part : header.split(";")) {
+                String pair = part.trim();
+                int eq = pair.indexOf('=');
+                if (eq > 0 && CookieHelper.ACCESS_TOKEN_COOKIE.equals(pair.substring(0, eq))) {
+                    String value = trimQuotes(pair.substring(eq + 1));
                     if (value.startsWith(BEARER_PREFIX)) {
                         return value.substring(BEARER_PREFIX.length());
                     }
@@ -119,5 +124,12 @@ public class AuthController {
             return authorization.substring(BEARER_PREFIX.length());
         }
         return null;
+    }
+
+    private static String trimQuotes(String value) {
+        if (value != null && value.length() >= 2 && value.charAt(0) == '"' && value.charAt(value.length() - 1) == '"') {
+            return value.substring(1, value.length() - 1);
+        }
+        return value;
     }
 }

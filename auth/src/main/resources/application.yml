@@ -16,6 +16,8 @@ spring:
   flyway:
     enabled: true
     table: flyway_auth_history
+    baseline-on-migrate: true
+    baseline-version: 0
 
 auth:
   secret-key: ${AUTH_SECRET_KEY}
